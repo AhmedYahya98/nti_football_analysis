@@ -1,7 +1,9 @@
 from utils.video_utils import read_video, save_video
 from trackers.tracker import Tracker
 from team_assigner.team_assigner import TeamAssigner
+from player_ball_assigner.player_ball_assigner import PlayerBallAssigner
 import os
+import numpy as np
 
 def main():
     os.makedirs("//Users//ahmedyahia//Downloads//nti_fa//output_videos//", exist_ok=True)
@@ -35,8 +37,27 @@ def main():
             tracks['players'][frame_num][player_id]['team'] = team 
             tracks['players'][frame_num][player_id]['team_color'] = team_assigner.team_colors[team]
     
+    # Assign Ball Aquisition
+    player_assigner =PlayerBallAssigner()
+
+    team_ball_control= []
+
+    # Loop over all the frames to to get the assigned player in each frame
+    for frame_num, player_track in enumerate(tracks['players']):
+        ball_bbox = tracks['ball'][frame_num][1]['bbox']
+        assigned_player = player_assigner.assign_ball_to_player(player_track, ball_bbox)
+
+        if assigned_player != -1:
+            tracks['players'][frame_num][assigned_player]['has_ball'] = True
+
+            team_ball_control.append(tracks['players'][frame_num][assigned_player]['team'])
+
+        # No player have the ball so we will assign to the last team who has the ball    
+        else:
+            team_ball_control.append(team_ball_control[-1])
+    team_ball_control= np.array(team_ball_control)
     
-    video_frames = trackers.draw_annotations(video_frames, tracks)
+    video_frames = trackers.draw_annotations(video_frames, tracks, team_ball_control)
     # Here you would typically process the frames (e.g., run inference)
     # For demonstration, we will just save the original frames
     save_video(video_frames, output_video_path)
