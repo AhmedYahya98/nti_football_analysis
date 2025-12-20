@@ -4,7 +4,7 @@ import os
 import pickle
 import cv2
 import numpy as np
-from utils.video_utils import get_center_of_bbox, get_bbox_width
+from utils.bbox_utils import get_center_of_bbox, get_bbox_width
 
 class Tracker:
     # constructor function
@@ -99,7 +99,7 @@ class Tracker:
         return frame
 
     
-    def draw_traingle(self,frame,bbox,color):
+    def draw_triangle(self,frame,bbox,color):
         y= int(bbox[1])
         x,_ = get_center_of_bbox(bbox)
 
@@ -113,7 +113,7 @@ class Tracker:
 
         return frame
     
-    
+
     def draw_annotations(self,video_frames, tracks):
             output_video_frames= []
             for frame_num, frame in enumerate(video_frames):

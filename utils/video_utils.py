@@ -1,6 +1,5 @@
 import cv2
 
-
 def read_video(video_path):
     cap = cv2.VideoCapture(video_path)
     frames = []
@@ -9,9 +8,11 @@ def read_video(video_path):
         if not ret:
             break
         frames.append(frame)
+        
     return frames
 
 def save_video(ouput_video_frames,output_video_path):
+    print(len(ouput_video_frames))
     fourcc = cv2.VideoWriter_fourcc(*'XVID')  # the output format
     out = cv2.VideoWriter(output_video_path, fourcc, 24, (ouput_video_frames[0].shape[1], ouput_video_frames[0].shape[0]))  # (path, format, fps, (width, height))
     for frame in ouput_video_frames:
