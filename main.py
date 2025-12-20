@@ -16,6 +16,7 @@ def main():
     # detections = trackers.detect_frames(video_frames)
     os.makedirs("//Users//ahmedyahia//Downloads//nti_fa//stubs//", exist_ok=True)
     tracks = trackers.get_object_tracks(video_frames, read_from_stub=True, stub_path="//Users//ahmedyahia//Downloads//nti_fa//stubs//tracks_stub.pkl")
+    video_frames = trackers.draw_annotations(video_frames, tracks)
     # Here you would typically process the frames (e.g., run inference)
     # For demonstration, we will just save the original frames
     save_video(video_frames, output_video_path)
