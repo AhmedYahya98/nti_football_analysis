@@ -4,6 +4,7 @@ import os
 import pickle
 import cv2
 import numpy as np
+import pandas as pd
 from utils.bbox_utils import get_center_of_bbox, get_bbox_width
 
 class Tracker:
@@ -109,7 +110,7 @@ class Tracker:
             [x+10,y-20],
         ])
         cv2.drawContours(frame, [triangle_points],0,color, cv2.FILLED)
-        cv2.drawContours(frame, [triangle_points],0,(0,0,0), 2)
+        cv2.drawContours(frame, [triangle_points],0,(0,255,0), 2)
 
         return frame
     
@@ -125,7 +126,7 @@ class Tracker:
 
                 # Draw Players
                 for track_id, player in player_dict.items():
-                    color = (0,0,255)
+                    color = player.get('team_color',(0,0,255))
                     frame = self.draw_ellipse(frame, player["bbox"],color)
 
                 #draw referees
@@ -134,8 +135,28 @@ class Tracker:
                     frame = self.draw_ellipse(frame, referee["bbox"],color)
                 # Draw Ball
                 for track_id, ball in ball_dict.items():
-                    color = (255,255,255)
+                    color = (0,255,0)
                     frame = self.draw_triangle(frame, ball["bbox"],color)
                 output_video_frames.append(frame)
 
             return output_video_frames
+    
+
+    def interpolate_ball_positions(self,ball_positions):
+        # 1 is the track id so if the ball is exist in this frame the value will be 1 and if missing the value will be {} 
+        ball_positions = [x.get(1,{}).get('bbox',[]) for x in ball_positions]
+        
+        # create a data frame of 4 columns of all the postions of the ball          
+        df_ball_positions = pd.DataFrame(ball_positions,columns=['x1','y1','x2','y2'])
+
+        # Interpolate missing values
+        df_ball_positions = df_ball_positions.interpolate()   # fill the missing
+     
+        # If the first frame is missing annotate it with the nearest frame we find with the backfill
+        df_ball_positions = df_ball_positions.bfill()
+
+
+        # put the positions with the interplated values into a dict of {id=1 : bbox=['x1','y1','x2','y2']
+        ball_positions = [{1: {"bbox":x}} for x in df_ball_positions.to_numpy().tolist()]
+
+        return ball_positions
